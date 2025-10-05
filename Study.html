@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Study Buddy Reviewer & Quiz App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0; padding: 0;
+            background: #f5f6fa;
+            color: #222;
+        }
+        header {
+            background: #4078c0;
+            color: #fff;
+            padding: 1rem;
+            text-align: center;
+        }
+        nav {
+            display: flex;
+            justify-content: space-around;
+            background: #fff;
+            border-bottom: 1px solid #ddd;
+        }
+        nav button {
+            flex: 1;
+            padding: 1rem;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            color: #4078c0;
+        }
+        nav button.active {
+            border-bottom: 2px solid #4078c0;
+            font-weight: bold;
+        }
+        .container {
+            padding: 1rem;
+            max-width: 500px;
+            margin: auto;
+        }
+        .card {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 1rem;
+            padding: 1rem;
+        }
+        .flashcard {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .flashcard-content {
+            background: #e1ecf4;
+            padding: 2rem;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            width: 100%;
+            text-align: center;
+        }
+        .leaderboard-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .leaderboard-list li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+        }
+        .reminder {
+            background: #ffeaa7;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+        @media (max-width: 600px) {
+            .container { padding: 0.5rem; }
+            nav button { padding: 0.5rem; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Study Buddy</h1>
+        <p>Reviewer & Quiz</p>
+    </header>
+    <nav>
+        <button class="active" onclick="showSection('review')">Review</button>
+        <button onclick="showSection('quiz')">Quiz</button>
+        <button onclick="showSection('flashcards')">Flashcards</button>
+        <button onclick="showSection('leaderboard')">Leaderboard</button>
+        <button onclick="showSection('reminders')">Reminders</button>
+    </nav>
+    <div class="container">
+        <!-- Review Materials -->
+        <section id="review" class="card">
+            <h2>Review Materials</h2>
+            <select id="review-category">
+                <option>Computer Engineering</option>
+                <option>Civil Service</option>
+                <option>Licensure Exam</option>
+            </select>
+            <div id="review-content" style="margin-top:1rem;">
+                <p>Select a category to view materials.</p>
+            </div>
+        </section>
+        <!-- Quiz -->
+        <section id="quiz" class="card" style="display:none;">
+            <h2>Quiz</h2>
+            <label>
+                <input type="checkbox" id="timedQuiz"> Timed Quiz
+            </label>
+            <div id="quiz-content" style="margin-top:1rem;">
+                <button onclick="startQuiz()">Start Quiz</button>
+            </div>
+            <div id="quiz-question" style="display:none;">
+                <!-- Quiz question will appear here -->
+            </div>
+            <div id="quiz-score" style="margin-top:1rem;"></div>
+        </section>
+        <!-- Flashcards -->
+        <section id="flashcards" class="card" style="display:none;">
+            <h2>Flashcards</h2>
+            <div class="flashcard">
+                <div class="flashcard-content" id="flashcard-front">What is RAM?</div>
+                <button onclick="flipFlashcard()">Flip</button>
+            </div>
+            <button onclick="nextFlashcard()">Next</button>
+        </section>
+        <!-- Leaderboard -->
+        <section id="leaderboard" class="card" style="display:none;">
+            <h2>Leaderboard</h2>
+            <ul class="leaderboard-list" id="leaderboard-list">
+                <li><span>Alice</span><span>95</span></li>
+                <li><span>Bob</span><span>90</span></li>
+                <li><span>You</span><span>85</span></li>
+            </ul>
+        </section>
+        <!-- Reminders -->
+        <section id="reminders" class="card" style="display:none;">
+            <h2>Daily Reminders</h2>
+            <div class="reminder" id="reminder-content">
+                Don't forget to review today!
+            </div>
+            <button onclick="setReminder()">Set Reminder</button>
+        </section>
+    </div>
+    <script>
+        // Navigation
+        function showSection(section) {
+            document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(btn => {
+                if (btn.textContent.toLowerCase() === section) btn.classList.add('active');
+            });
+            document.querySelectorAll('.container section').forEach(sec => sec.style.display = 'none');
+            document.getElementById(section).style.display = 'block';
+        }
+
+        // Review Materials
+        const reviewMaterials = {
+            "Computer Engineering": "Topics: Microprocessors, Networks, Data Structures, etc.",
+            "Civil Service": "Topics: Philippine Constitution, Math, English, etc.",
+            "Licensure Exam": "Topics: Professional Practice, Ethics, Technical Subjects, etc."
+        };
+        document.getElementById('review-category').addEventListener('change', function() {
+            const val = this.value;
+            document.getElementById('review-content').innerHTML = `<p>${reviewMaterials[val]}</p>`;
+        });
+
+        // Quiz
+        const quizQuestions = [
+            {
+                question: "What does CPU stand for?",
+                choices: ["Central Processing Unit", "Computer Personal Unit", "Central Peripheral Unit", "Control Processing Unit"],
+                answer: 0
+            },
+            {
+                question: "Which is NOT a programming language?",
+                choices: ["Python", "HTML", "Java", "C++"],
+                answer: 1
+            }
+        ];
+        let quizIndex = 0, quizScore = 0, quizTimer, quizTimed = false;
+        function startQuiz() {
+            quizIndex = 0; quizScore = 0;
+            quizTimed = document.getElementById('timedQuiz').checked;
+            document.getElementById('quiz-content').style.display = 'none';
+            document.getElementById('quiz-question').style.display = 'block';
+            showQuizQuestion();
+            if (quizTimed) {
+                quizTimer = setTimeout(endQuiz, 30000); // 30 seconds
+            }
+        }
+        function showQuizQuestion() {
+            if (quizIndex >= quizQuestions.length) return endQuiz();
+            const q = quizQuestions[quizIndex];
+            let html = `<p>${q.question}</p>`;
+            q.choices.forEach((choice, i) => {
+                html += `<button onclick="answerQuiz(${i})">${choice}</button><br>`;
+            });
+            document.getElementById('quiz-question').innerHTML = html;
+        }
+        function answerQuiz(i) {
+            if (i === quizQuestions[quizIndex].answer) quizScore++;
+            quizIndex++;
+            showQuizQuestion();
+        }
+        function endQuiz() {
+            document.getElementById('quiz-question').style.display = 'none';
+            document.getElementById('quiz-score').innerHTML = `<strong>Your Score: ${quizScore}/${quizQuestions.length}</strong>`;
+            document.getElementById('quiz-content').style.display = 'block';
+            if (quizTimed) clearTimeout(quizTimer);
+        }
+
+        // Flashcards
+        const flashcards = [
+            { front: "What is RAM?", back: "Random Access Memory" },
+            { front: "What does HTML stand for?", back: "HyperText Markup Language" }
+        ];
+        let flashcardIndex = 0, flashcardFlipped = false;
+        function showFlashcard() {
+            const card = flashcards[flashcardIndex];
+            document.getElementById('flashcard-front').textContent = flashcardFlipped ? card.back : card.front;
+        }
+        function flipFlashcard() {
+            flashcardFlipped = !flashcardFlipped;
+            showFlashcard();
+        }
+        function nextFlashcard() {
+            flashcardIndex = (flashcardIndex + 1) % flashcards.length;
+            flashcardFlipped = false;
+            showFlashcard();
+        }
+        showFlashcard();
+
+        // Reminders
+        function setReminder() {
+            document.getElementById('reminder-content').textContent = "Reminder set for tomorrow!";
+        }
+    </script>
+</body>
+</html>
